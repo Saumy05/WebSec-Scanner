@@ -1,0 +1,165 @@
+{
+  "target": "http://127.0.0.1:18080/",
+  "pages": 6,
+  "input_points": 5,
+  "requests": 55,
+  "summary": {
+    "critical": 3,
+    "high": 3,
+    "medium": 6,
+    "low": 3
+  },
+  "notes": [],
+  "findings": [
+    {
+      "check": "exposure",
+      "title": "Exposed .env file",
+      "severity": "critical",
+      "url": "http://127.0.0.1:18080/.env",
+      "evidence": "GET /.env returned readable sensitive content.",
+      "recommendation": "Remove the file from the web root, or block it in the web server config, and rotate any secrets it held.",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "param": null
+    },
+    {
+      "check": "exposure",
+      "title": "Exposed .git repository",
+      "severity": "critical",
+      "url": "http://127.0.0.1:18080/.git/HEAD",
+      "evidence": "GET /.git/HEAD returned readable sensitive content.",
+      "recommendation": "Remove the file from the web root, or block it in the web server config, and rotate any secrets it held.",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "param": null
+    },
+    {
+      "check": "sqli",
+      "title": "SQL injection (error-based)",
+      "severity": "critical",
+      "url": "http://127.0.0.1:18080/user",
+      "evidence": "Parameter 'id' (GET): injecting \"'\" produced a database error ('sqlite3.OperationalError').",
+      "recommendation": "Use parameterized queries / prepared statements; never build SQL by string concatenation. Disable verbose database errors in production.",
+      "owasp": "A03:2021 Injection",
+      "param": "id"
+    },
+    {
+      "check": "sqli",
+      "title": "Possible SQL injection (boolean-based)",
+      "severity": "high",
+      "url": "http://127.0.0.1:18080/lookup",
+      "evidence": "Parameter 'id' (GET): an always-true condition matched the normal page while an always-false condition changed the response.",
+      "recommendation": "Use parameterized queries / prepared statements. Verify manually before reporting.",
+      "owasp": "A03:2021 Injection",
+      "param": "id"
+    },
+    {
+      "check": "xss",
+      "title": "Reflected cross-site scripting (XSS)",
+      "severity": "high",
+      "url": "http://127.0.0.1:18080/search",
+      "evidence": "Parameter 'q' (GET) echoed an injected HTML tag without encoding.",
+      "recommendation": "HTML-encode all user input on output (use your template engine's auto-escaping) and add a Content-Security-Policy.",
+      "owasp": "A03:2021 Injection",
+      "param": "q"
+    },
+    {
+      "check": "xss",
+      "title": "Reflected cross-site scripting (XSS)",
+      "severity": "high",
+      "url": "http://127.0.0.1:18080/user",
+      "evidence": "Parameter 'id' (GET) echoed an injected HTML tag without encoding.",
+      "recommendation": "HTML-encode all user input on output (use your template engine's auto-escaping) and add a Content-Security-Policy.",
+      "owasp": "A03:2021 Injection",
+      "param": "id"
+    },
+    {
+      "check": "cookies",
+      "title": "Cookie 'session' missing HttpOnly, SameSite",
+      "severity": "medium",
+      "url": "http://127.0.0.1:18080/",
+      "evidence": "Set-Cookie: session=abc123; Path=/",
+      "recommendation": "Set HttpOnly, Secure and SameSite=Lax (or Strict) on session cookies.",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "param": "session"
+    },
+    {
+      "check": "csrf",
+      "title": "POST form without an anti-CSRF token",
+      "severity": "medium",
+      "url": "http://127.0.0.1:18080/feedback",
+      "evidence": "Form on http://127.0.0.1:18080/ (fields: msg) has no token field.",
+      "recommendation": "Add a per-session CSRF token to every state-changing form and verify it server-side; also set SameSite cookies.",
+      "owasp": "A01:2021 Broken Access Control",
+      "param": null
+    },
+    {
+      "check": "csrf",
+      "title": "POST form without an anti-CSRF token",
+      "severity": "medium",
+      "url": "http://127.0.0.1:18080/login",
+      "evidence": "Form on http://127.0.0.1:18080/ (fields: username, password) has no token field.",
+      "recommendation": "Add a per-session CSRF token to every state-changing form and verify it server-side; also set SameSite cookies.",
+      "owasp": "A01:2021 Broken Access Control",
+      "param": null
+    },
+    {
+      "check": "headers",
+      "title": "Missing Content-Security-Policy",
+      "severity": "medium",
+      "url": "http://127.0.0.1:18080/",
+      "evidence": "No CSP header returned.",
+      "recommendation": "Add a Content-Security-Policy that restricts script and frame sources; it limits the impact of XSS.",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "param": null
+    },
+    {
+      "check": "headers",
+      "title": "Missing clickjacking protection",
+      "severity": "medium",
+      "url": "http://127.0.0.1:18080/",
+      "evidence": "Neither X-Frame-Options nor CSP frame-ancestors is set.",
+      "recommendation": "Send X-Frame-Options: DENY (or CSP frame-ancestors 'none').",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "param": null
+    },
+    {
+      "check": "headers",
+      "title": "Site served over HTTP",
+      "severity": "medium",
+      "url": "http://127.0.0.1:18080/",
+      "evidence": "http://127.0.0.1:18080/ is not encrypted.",
+      "recommendation": "Serve the site over HTTPS and redirect HTTP to HTTPS.",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "param": null
+    },
+    {
+      "check": "headers",
+      "title": "Missing X-Content-Type-Options",
+      "severity": "low",
+      "url": "http://127.0.0.1:18080/",
+      "evidence": "Header absent or not 'nosniff'.",
+      "recommendation": "Send X-Content-Type-Options: nosniff.",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "param": null
+    },
+    {
+      "check": "headers",
+      "title": "Missing Referrer-Policy",
+      "severity": "low",
+      "url": "http://127.0.0.1:18080/",
+      "evidence": "No Referrer-Policy header returned.",
+      "recommendation": "Send Referrer-Policy: strict-origin-when-cross-origin (or stricter).",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "param": null
+    },
+    {
+      "check": "headers",
+      "title": "Technology version disclosed (Server)",
+      "severity": "low",
+      "url": "http://127.0.0.1:18080/",
+      "evidence": "Server: BaseHTTP/0.6 Python/3.14.7, TestServer/2.4.1",
+      "recommendation": "Remove or genericize version details so attackers cannot target known CVEs.",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "param": null
+    }
+  ]
+}

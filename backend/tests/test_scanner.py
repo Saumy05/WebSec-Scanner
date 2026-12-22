@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from tests.vulnerable_app import Handler, VulnerableServer
+from tests.fixtures.vulnerable_app import Handler, VulnerableServer
 from websec_scanner.checks.sqli import error_signature
 from websec_scanner.cli import main
 from websec_scanner.http import Client, is_loopback, require_authorization

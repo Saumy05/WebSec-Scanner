@@ -101,8 +101,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class VulnerableServer:
-    def __init__(self):
-        self.httpd = HTTPServer(("127.0.0.1", 0), Handler)
+    def __init__(self, port: int = 0):
+        """``port=0`` picks a free port (used by the tests); pass a number for a stable URL."""
+        self.httpd = HTTPServer(("127.0.0.1", port), Handler)
         self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
 
     @property

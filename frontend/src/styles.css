@@ -1,0 +1,30 @@
+:root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8; --accent: #6366f1; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+main { max-width: 1100px; margin: 0 auto; padding: 1.2rem; }
+h1 { margin: 0; } h2 { margin: 0 0 .5rem; font-size: 1.1rem; } h3 { margin: .2rem 0 .5rem; font-size: 1rem; }
+.tagline { margin: .2rem 0 1rem; color: var(--muted); }
+.grid { display: grid; grid-template-columns: 360px 1fr; gap: 1rem; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+.col { display: flex; flex-direction: column; gap: 1rem; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+form.card { display: flex; flex-direction: column; gap: .5rem; }
+input[type=url], input[type=number] { width: 100%; font: inherit; background: #0b1220; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: .5rem .6rem; }
+fieldset { border: 1px solid var(--border); border-radius: 8px; margin: .3rem 0; }
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem .8rem; }
+label.inline { display: flex; align-items: center; gap: .4rem; font-size: .92rem; }
+label.confirm { background: #0b1220; border-radius: 8px; padding: .5rem; }
+button { font: inherit; cursor: pointer; border: 1px solid var(--border); background: #273449; color: var(--text); padding: .45rem .9rem; border-radius: 8px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+button.ghost { background: transparent; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.muted { color: var(--muted); font-size: .85rem; } .error { color: #fca5a5; } .warning { color: #f59e0b; }
+code { background: #0b1220; padding: 1px 5px; border-radius: 4px; }
+.chips { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: .6rem 0; }
+.chip { background: transparent; border: 2px solid; border-radius: 999px; padding: .15rem .8rem; }
+.chip.on { background: #0b1220; }
+.finding { border: 1px solid var(--border); border-radius: 8px; padding: .3rem 1rem; margin: .8rem 0; background: #0b1220; overflow-wrap: anywhere; }
+.sev { color: #fff; border-radius: 4px; padding: 1px 8px; font-size: .75rem; text-transform: uppercase; }
+.progress { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) 30%, transparent 30%) 0 0 / 200% 100%; animation: slide 1.2s linear infinite; background-color: #0b1220; }
+@keyframes slide { to { background-position: -200% 0; } }

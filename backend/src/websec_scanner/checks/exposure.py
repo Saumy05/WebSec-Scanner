@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 import uuid
 from typing import Callable, List, Tuple
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin
 
 from ..models import Finding
 

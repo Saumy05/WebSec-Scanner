@@ -13,13 +13,14 @@ authors = [{ name = "Saumya Tiwari" }]
 dependencies = ["requests>=2.31", "beautifulsoup4>=4.12"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+api = ["fastapi>=0.110", "uvicorn[standard]>=0.29"]
+dev = ["pytest>=8", "httpx>=0.27", "fastapi>=0.110", "pyflakes"]
 
 [project.scripts]
 websec-scan = "websec_scanner.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["websec_scanner*"]
+where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -15,17 +15,41 @@ A lightweight web vulnerability scanner in Python, organised around the **OWASP 
 | `exposure` | Readable `.git`, `.env`, `.svn`, `.DS_Store`, `phpinfo()`, `server-status`, database dumps, directory listings | A05 Misconfiguration |
 | `ports` *(opt-in)* | Risky services reachable on the target host: Telnet, FTP, MySQL, PostgreSQL, Redis, MongoDB, Memcached, Elasticsearch, RDP | A05 Misconfiguration |
 
-## Install and run
+## Run it
+
+### Command line
 
 ```bash
 git clone https://github.com/Saumy05/WebSec-Scanner.git
-cd WebSec-Scanner
+cd WebSec-Scanner/backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 
 websec-scan http://localhost:8000/ --html report.html --json report.json
 websec-scan https://staging.example.com/ --authorized --max-pages 50
 ```
+
+### Web dashboard
+
+```bash
+# terminal 1: API
+cd backend && pip install -e '.[api]' && uvicorn websec_scanner.api:app --port 8000
+
+# terminal 2: dashboard (open http://localhost:5173)
+cd frontend && npm install && npm run dev
+```
+
+The dashboard lets you enter a target, choose checks, watch progress and filter the findings by severity, then download the JSON report. **The API scans localhost only by default.** An operator who wants to scan other hosts must start it with `WEBSEC_ALLOW_REMOTE=1`, and each request must still confirm authorization. Without that guard, anyone who could reach the API could use your server to probe third-party sites.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/health` | Version, available checks, whether remote scanning is enabled |
+| `POST /api/scans` | Start a scan (JSON: `url`, `checks`, `max_pages`, `include_post`, `ports`, `authorized`); returns an id. One scan runs at a time (429 otherwise) |
+| `GET /api/scans/{id}` | Status (`running`/`done`/`failed`) and, when done, the full result |
+
+Interactive API docs are at `http://localhost:8000/docs`.
+
+### CLI flags
 
 | Flag | Meaning |
 |---|---|
@@ -73,27 +97,40 @@ Every finding includes the location, the evidence, a concrete fix and the OWASP 
 ## Project structure
 
 ```
-websec_scanner/
-  cli.py          Command line and exit codes
-  scanner.py      Orchestrates crawl + checks, de-duplicates and sorts findings
-  crawler.py      Same-origin crawler: pages, forms, injection points
-  http.py         Rate-limited client with a request budget; authorization gate
-  models.py       Finding, Form, InjectionPoint
-  report.py       Text / JSON / HTML reports
-  checks/         sqli.py  xss.py  csrf.py  headers.py  exposure.py  ports.py
-tests/
-  vulnerable_app.py   Intentionally vulnerable fixture (127.0.0.1 only; never deploy)
-  test_scanner.py
+backend/                       Python: scanner engine, CLI and HTTP API
+  src/websec_scanner/
+    cli.py                     Command line and exit codes
+    api.py                     FastAPI app: start scans, poll results
+    scanner.py                 Orchestrates crawl + checks, de-duplicates, sorts
+    crawler.py  http.py        Same-origin crawler; rate-limited client + authorization gate
+    models.py  report.py       Finding / Form / InjectionPoint; text, JSON, HTML reports
+    checks/                    sqli  xss  csrf  headers  exposure  ports
+  tests/
+    fixtures/vulnerable_app.py Intentionally vulnerable test app (127.0.0.1 only; never deploy)
+    test_scanner.py            Engine and CLI tests
+    test_api.py                API tests
+  scripts/generate_sample_report.py
+  pyproject.toml
+frontend/                      React + Vite dashboard
+  src/
+    App.jsx                    Scan lifecycle: start, poll, show
+    components/                ScanForm, Report (+ FindingCard)
+    lib/                       API client with polling, severity helpers
+  tests/                       vitest suite
+docs/checks.md                 What each check sends and how it avoids false positives
+examples/                      Sample HTML and JSON reports
 ```
+
 
 ## Tests
 
 ```bash
-pip install -e '.[dev]'
-pytest
+cd backend && pip install -e '.[api,dev]' && pytest     # 30 tests
+cd frontend && npm test                                  # 13 tests
 ```
 
-The 17 tests run the scanner against `tests/vulnerable_app.py`, a small server with known-bad endpoints and known-good twins: unescaped vs escaped output, concatenated vs parameterized SQL, forms with and without CSRF tokens. They check that vulnerable endpoints are flagged and safe ones are **not**, that POST forms are not submitted by default, that the request budget stops a scan, and that the authorization gate and CLI exit codes work. The fixture only listens on `127.0.0.1`.
+The backend tests run the scanner against `backend/tests/fixtures/vulnerable_app.py`, a small server with known-bad endpoints and known-good twins: unescaped vs escaped output, concatenated vs parameterized SQL, forms with and without CSRF tokens. They check that vulnerable endpoints are flagged and safe ones are **not**, that POST forms are not submitted by default, that the request budget stops a scan, and that the authorization gate and CLI exit codes work. The API tests cover a full start-and-poll round trip, check selection, validation, refusal of remote targets, the one-scan-at-a-time limit and unreachable targets. The frontend tests cover the severity helpers, local-URL detection, polling (finish, abort, timeout), error handling and escaping of content from the scanned site. The fixture only listens on `127.0.0.1`.
+
 
 ## Limitations
 
@@ -105,6 +142,7 @@ The 17 tests run the scanner against `tests/vulnerable_app.py`, a small server w
 ## Roadmap
 
 - Authenticated scans (session cookie / login flow)
+- Persistent scan history in the dashboard
 - Stored XSS and DOM XSS checks, SSRF and open-redirect checks
 - JavaScript-rendered crawling with a headless browser
 - SARIF output for GitHub code scanning
